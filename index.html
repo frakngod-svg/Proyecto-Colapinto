@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franco Colapinto — #43 Alpine F1 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;0,900;1,700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --blue:#0099e5;--blue2:#00c3ff;--pink:#FF87BC;
+  --black:#06070c;--s1:#0d0f18;--s2:#141720;
+  --text:#eef0f7;--muted:#6b7390;--border:rgba(255,255,255,0.07);
+  --gold:#f0c040;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:10px;height:10px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .15s,height .15s}
+#cur-r{position:fixed;width:32px;height:32px;border:1px solid rgba(0,153,229,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+
+/* ── LOADING ── */
+#loader{position:fixed;inset:0;background:var(--black);z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.load-num{font-family:'Barlow Condensed',sans-serif;font-size:clamp(80px,15vw,160px);font-weight:900;color:rgba(0,153,229,.12);letter-spacing:-4px}
+.load-bar-wrap{width:300px;height:2px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+.load-bar{height:100%;background:var(--blue);width:0}
+.load-txt{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:64px;transition:all .4s}
+nav.sc{background:rgba(6,7,12,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;letter-spacing:2px;color:var(--blue);text-decoration:none}
+.logo span{color:var(--pink)}
+nav ul{display:flex;gap:2rem;list-style:none}
+nav a{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+nav a:hover{color:var(--text)}
+.nav-n{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--muted)}
+
+/* ── AURORA CANVAS (per section) ── */
+.aurora-wrap{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:80px 3rem 3rem;gap:4rem;position:relative;overflow:hidden}
+.hero-grid-bg{position:absolute;inset:0;opacity:.025;background-image:linear-gradient(rgba(255,255,255,.8) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.8) 1px,transparent 1px);background-size:70px 70px;z-index:1;pointer-events:none}
+.hero-num{position:absolute;right:-2rem;top:50%;transform:translateY(-50%);font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(200px,28vw,440px);color:rgba(0,153,229,.04);line-height:1;pointer-events:none;letter-spacing:-12px;z-index:1;user-select:none}
+.hero-left{position:relative;z-index:2}
+.hero-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;opacity:0}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--blue)}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4caf50;animation:lp 2s infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 0 0 rgba(76,175,80,.5)}50%{box-shadow:0 0 0 8px rgba(76,175,80,0)}}
+.hero-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(72px,10vw,140px);line-height:.88;letter-spacing:-3px;text-transform:uppercase}
+.hero-title .line{display:block;transform:translateY(110%);opacity:0}
+.hero-title .line.blue{color:var(--blue)}
+.hero-sub{margin-top:2rem;opacity:0;transform:translateY(20px)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem;opacity:0;transform:translateY(16px)}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:40px;font-size:12px;color:var(--muted);transition:all .25s;cursor:none;width:fit-content}
+.hero-chip:hover{border-color:rgba(0,153,229,.4);background:rgba(0,153,229,.07);color:var(--text)}
+.hero-ctas{display:flex;gap:1rem;margin-top:2.5rem;flex-wrap:wrap;opacity:0;transform:translateY(16px)}
+.mag-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:14px 36px;border:1px solid rgba(0,153,229,.4);border-radius:50px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--blue);text-decoration:none;overflow:hidden;background:transparent;cursor:none;transition:color .3s}
+.mag-btn .bbg{position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.mag-btn:hover .bbg{transform:scaleX(1)}
+.mag-btn:hover{color:#fff}
+.mag-btn span{position:relative;z-index:1}
+.hero-right{position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
+.hero-photo-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(0,153,229,.2);box-shadow:0 0 60px rgba(0,153,229,.1),0 40px 80px rgba(0,0,0,.6);max-width:520px}
+.hero-photo-frame img{width:100%;height:600px;object-fit:cover;object-position:top center;display:block;transition:transform .8s}
+.hero-photo-frame:hover img{transform:scale(1.04)}
+.hero-glow-border{position:absolute;inset:-1px;border-radius:20px;background:linear-gradient(135deg,rgba(0,153,229,.3),transparent 50%,rgba(255,135,188,.2));opacity:0;transition:opacity .4s;pointer-events:none}
+.hero-photo-frame:hover .hero-glow-border{opacity:1}
+.hero-badge{position:absolute;top:1rem;left:1rem;padding:6px 14px;background:rgba(0,153,229,.9);backdrop-filter:blur(8px);border-radius:20px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:#fff}
+.hero-badge2{position:absolute;bottom:1rem;right:1rem;padding:8px 16px;background:rgba(6,7,12,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:12px;font-size:13px;color:var(--text)}
+.hero-badge2 strong{color:var(--gold);display:block;font-family:'Barlow Condensed',sans-serif;font-size:18px}
+.hero-scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3;opacity:0}
+.hero-scroll-hint span{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.sh-line{width:1px;height:44px;background:linear-gradient(var(--blue),transparent);animation:sp 2s infinite}
+@keyframes sp{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ── TICKER ── */
+.ticker-wrap{background:var(--blue);height:40px;overflow:hidden}
+.ticker{display:flex;white-space:nowrap;animation:tk 22s linear infinite;height:100%;align-items:center}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 2.5rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#fff;border-right:1px solid rgba(255,255,255,.2)}
+@keyframes tk{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── STATS ── */
+.stats-strip{background:var(--s1);border-bottom:1px solid var(--border);display:flex;overflow:hidden}
+.stat-s{flex:1;padding:2.5rem 1.5rem;border-right:1px solid var(--border);text-align:center;position:relative;overflow:hidden;cursor:none;transition:background .3s}
+.stat-s:last-child{border-right:none}
+.stat-s:hover{background:var(--s2)}
+.stat-s::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--blue);transform:scaleX(0);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.stat-s:hover::after{transform:scaleX(1)}
+.stat-v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:52px;line-height:1;color:var(--blue)}
+.stat-v.w{color:var(--text)}
+.stat-l{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+/* ══════════════════════════════════════════
+   STORY PANELS — with real photos behind
+══════════════════════════════════════════ */
+.story-pin{height:600vh;position:relative}
+.story-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.story-track{display:flex;width:600vw}
+
+.story-panel{
+  width:100vw;height:100vh;flex-shrink:0;
+  display:flex;align-items:center;
+  padding:5rem 5rem 5rem;
+  position:relative;overflow:hidden;
+}
+
+/* real photo layer */
+.sp-photo{
+  position:absolute;inset:0;
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
+  will-change:transform;
+  transition:transform 8s ease;
+  transform:scale(1.08);
+}
+.story-panel:hover .sp-photo{transform:scale(1.0)}
+
+/* dark gradient: left side dark, right side shows photo */
+.sp-dim{
+  position:absolute;inset:0;
+  background:linear-gradient(100deg,
+    rgba(6,7,12,.97) 0%,
+    rgba(6,7,12,.88) 35%,
+    rgba(6,7,12,.55) 60%,
+    rgba(6,7,12,.15) 100%);
+}
+
+/* animated colour tint */
+.sp-tint{position:absolute;inset:0;pointer-events:none;animation:tintPulse 6s ease-in-out infinite alternate}
+@keyframes tintPulse{0%{opacity:.18}100%{opacity:.3}}
+
+/* scan line */
+.sp-scan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(to right,transparent 0%,rgba(0,153,229,.5) 40%,rgba(0,153,229,.5) 60%,transparent 100%);animation:scanMove 5s linear infinite;pointer-events:none}
+@keyframes scanMove{0%{top:-1px;opacity:0}5%{opacity:1}90%{opacity:.3}100%{top:100%;opacity:0}}
+
+/* grain noise overlay */
+.sp-noise{
+  position:absolute;inset:0;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:noiseAnim .3s steps(1) infinite;
+}
+@keyframes noiseAnim{0%{background-position:0 0}25%{background-position:-20px 15px}50%{background-position:15px -10px}75%{background-position:-10px -15px}}
+
+/* floating light streaks */
+.sp-streak{position:absolute;height:1px;background:linear-gradient(to right,transparent,rgba(0,153,229,.6),transparent);pointer-events:none;animation:streakAnim linear infinite}
+@keyframes streakAnim{0%{left:-30%;opacity:0}10%{opacity:1}90%{opacity:.4}100%{left:110%;opacity:0}}
+
+/* content */
+.sp-content{position:relative;z-index:4;max-width:600px}
+.sp-yr-bg{position:absolute;right:-1rem;bottom:-4rem;font-family:'Barlow Condensed',sans-serif;font-size:clamp(150px,24vw,280px);font-weight:900;color:rgba(255,255,255,.04);line-height:1;pointer-events:none;user-select:none;letter-spacing:-8px;z-index:3}
+.sp-eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:1.25rem;display:flex;align-items:center;gap:10px}
+.sp-eyebrow::before{content:'';width:32px;height:1px;background:var(--blue)}
+.sp-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(52px,8vw,100px);text-transform:uppercase;line-height:.9;margin-bottom:1.5rem;text-shadow:0 4px 40px rgba(0,0,0,.8)}
+.sp-text{font-size:16px;line-height:1.8;color:rgba(238,240,247,.8);text-shadow:0 2px 20px rgba(0,0,0,.9);max-width:520px}
+.sp-badge{display:inline-flex;align-items:center;gap:8px;margin-top:1.75rem;padding:10px 22px;border:1px solid rgba(0,153,229,.5);border-radius:40px;font-size:12px;letter-spacing:2px;color:var(--blue);background:rgba(0,153,229,.08);backdrop-filter:blur(8px)}
+.sp-dots{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;gap:.6rem;z-index:10}
+.sp-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+.sp-dot.active{background:var(--blue);width:20px;border-radius:4px}
+
+/* ── SECTIONS ── */
+.sec{padding:8rem 3rem;max-width:1400px;margin:0 auto;position:relative}
+.fsec{padding:8rem 3rem;position:relative;overflow:hidden}
+.fsec .inner{max-width:1400px;margin:0 auto;position:relative;z-index:1}
+.ey{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;gap:12px}
+.ey::after{content:'';flex:1;max-width:50px;height:1px;background:var(--blue)}
+.st{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(42px,5.5vw,70px);text-transform:uppercase;line-height:.92;margin-bottom:3rem}
+.st em{color:var(--blue);font-style:normal}
+
+/* ── HORIZONTAL RACE SCROLL ── */
+.hscroll-pin{height:250vh;position:relative}
+.hscroll-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 3rem}
+.hscroll-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.hscroll-label::after{content:'';width:30px;height:1px;background:var(--blue)}
+.hscroll-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(36px,5vw,64px);text-transform:uppercase;margin-bottom:2rem}
+.hscroll-title em{color:var(--blue);font-style:normal}
+.hscroll-track-wrap{overflow:hidden;position:relative}
+.hscroll-track{display:flex;gap:1.25rem;will-change:transform;cursor:grab}
+.race-card{flex-shrink:0;width:260px;border-radius:16px;border:1px solid var(--border);background:var(--s2);overflow:hidden;position:relative;transition:border-color .3s,transform .3s}
+.race-card:hover{border-color:rgba(0,153,229,.35);transform:translateY(-6px)}
+.race-card.best{border-color:rgba(0,153,229,.5);background:linear-gradient(160deg,rgba(0,153,229,.1),var(--s2))}
+.race-card.future{opacity:.55}
+.rc-header{padding:1.25rem 1.25rem .75rem;display:flex;align-items:center;justify-content:space-between}
+.rc-flag{font-size:28px}
+.rc-round{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.rc-pos{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px}
+.rp-pts{background:rgba(0,153,229,.2);color:var(--blue)}
+.rp-ok{background:rgba(255,255,255,.07);color:var(--muted)}
+.rp-dnf{background:rgba(220,50,50,.15);color:#e05050}
+.rp-up{background:rgba(255,255,255,.04);color:rgba(255,255,255,.15);font-size:12px}
+.rc-body{padding:.75rem 1.25rem 1.25rem}
+.rc-name{font-size:16px;font-weight:500;margin-bottom:2px}
+.rc-sub{font-size:11px;color:var(--muted)}
+.rc-pts-row{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.rc-pts-val{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;color:var(--blue)}
+.rc-pts-lbl{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.rc-best-tag{position:absolute;top:.75rem;right:.75rem;font-size:9px;background:var(--blue);color:#fff;padding:3px 8px;border-radius:10px;letter-spacing:1px;text-transform:uppercase}
+.drag-hint{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:1.5rem;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.drag-hint svg{animation:bR 1.5s ease infinite}
+@keyframes bR{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* ── CHART ── */
+.chart-area{position:relative;width:100%;height:240px}
+.chart-tabs{display:flex;gap:.5rem;margin-bottom:2rem}
+.ctab{padding:8px 20px;border-radius:30px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:none;transition:all .25s}
+.ctab.active{background:rgba(0,153,229,.15);border-color:var(--blue);color:var(--blue)}
+.ctab:hover:not(.active){border-color:rgba(255,255,255,.2);color:var(--text)}
+
+/* ── 3D TILT STANDINGS ── */
+.tilt-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem}
+.tilt-card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:1.75rem;cursor:none;transform-style:preserve-3d;transition:border-color .3s}
+.tilt-card.fc-card{background:linear-gradient(135deg,rgba(0,153,229,.12),var(--s2));border-color:rgba(0,153,229,.3)}
+.tc-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.tc-pos{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:48px;color:var(--muted);line-height:1}
+.tc-pos.gold{color:var(--gold)}.tc-pos.blue{color:var(--blue)}
+.tc-name{font-size:18px;font-weight:500}.tc-team{font-size:12px;color:var(--muted)}
+.tc-bar-wrap{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.tc-bar{height:100%;border-radius:3px;background:var(--muted);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.tc-bar.blue{background:var(--blue)}
+.tc-pts{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:36px;color:var(--text);margin-top:.75rem}
+.tc-pts-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* ── PARALLAX GALLERY ── */
+.p-grid {
+  display: grid;
+  /* Definimos las 3 columnas */
+  grid-template-columns: 1.4fr 1fr 1fr;
+  /* Forzamos 2 filas que midan exactamente lo mismo (50% cada una) */
+  grid-template-rows: 1fr 1fr; 
+  gap: 1px;
+  background: var(--border);
+}
+
+.p-cell {
+  position: relative;
+  overflow: hidden;
+  background: var(--s2);
+  /* Forzamos a la celda a ocupar todo el alto de su fila asignada */
+  height: 100%; 
+}
+
+/* Primera imagen: Ocupa la columna 1, desde la fila 1 a la 3 (span 2) */
+.p-cell:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-height: 550px; /* Le da el cuerpo y alto total a toda la galería */
+}
+
+/* Segunda imagen (Alpine): Columna 2, Fila 1 */
+.p-cell:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Tercera imagen (Williams): Columna 3, Fila 1 */
+.p-cell:nth-child(3) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Cuarta imagen (Auto F2): Columna 2, Fila 2 */
+.p-cell:nth-child(4) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Quinta imagen (Auto F1): Columna 3, Fila 2 */
+.p-cell:nth-child(5) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+/* Las imágenes rellenan el 100% sin dejar aire ni fondos grises */
+/* Las imágenes ahora tienen un "colchón" extra para absorber el movimiento parallax */
+.p-img {
+  width: 100%;
+  height: 130%;
+  margin-top: -15%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  /* 💡 Añadimos el filtro blanco y negro por defecto */
+  filter: grayscale(100%) brightness(0.9); 
+  /* 💡 Transición suave para el filtro y el movimiento */
+  transition: filter 0.6s ease, transform 0.4s ease-out; 
+  will-change: transform, filter;
+}
+
+/* Al pasar el mouse, la imagen cobra color y se ilumina */
+.p-cell:hover .p-img {
+  filter: grayscale(0%) brightness(1.1) saturate(1.1);
+  transform: scale(1.04); /* Mantenemos el pequeño zoom de antes */
+}
+
+.p-ov {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.5rem;
+  background: linear-gradient(transparent, rgba(6,7,12,.9));
+  transform: translateY(100%);
+  transition: transform .35s;
+}
+
+.p-cell:hover .p-ov {
+  transform: translateY(0);
+}
+
+.po-t {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.po-s {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ── MARQUEE ── */
+.mqw{background:var(--s1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:2rem 0;position:relative}
+.mqw::before,.mqw::after{content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;pointer-events:none}
+.mqw::before{left:0;background:linear-gradient(to right,var(--s1),transparent)}
+.mqw::after{right:0;background:linear-gradient(to left,var(--s1),transparent)}
+.mq-track{display:flex;gap:1.25rem;animation:mq 30s linear infinite}
+.mq-track:hover{animation-play-state:paused}
+.mq-item{display:inline-flex;align-items:center;gap:10px;padding:1rem 1.5rem;background:var(--s2);border:1px solid var(--border);border-radius:12px;flex-shrink:0;transition:border-color .2s,transform .2s;cursor:none}
+.mq-item:hover{border-color:rgba(0,153,229,.35);transform:translateY(-3px)}
+.mq-item.nx{border-color:rgba(0,153,229,.4);background:rgba(0,153,229,.07)}
+.mq-flag{font-size:22px}.mq-name{font-size:14px;font-weight:500}.mq-dt{font-size:11px;color:var(--muted)}
+.mq-tag{font-size:9px;background:var(--blue);color:#fff;padding:2px 8px;border-radius:10px;letter-spacing:1px;text-transform:uppercase}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── QUOTE ── */
+.quote-sec{padding:8rem 3rem;text-align:center;position:relative;overflow:hidden}
+.q-bg{position:absolute;inset:0}
+.q-mark{font-family:'Barlow Condensed',sans-serif;font-size:clamp(100px,20vw,280px);font-weight:900;color:rgba(0,153,229,.05);line-height:1;position:absolute;top:-1rem;left:50%;transform:translateX(-50%);pointer-events:none;user-select:none}
+.q-text{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:clamp(28px,4.5vw,58px);font-weight:400;line-height:1.15;max-width:900px;margin:0 auto;position:relative;z-index:1}
+.q-cite{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:2rem;position:relative;z-index:1}
+
+/* ── FOOTER ── */
+footer{background:var(--s1);border-top:1px solid var(--border);padding:5rem 3rem;text-align:center}
+.foot-big{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(60px,12vw,160px);letter-spacing:-4px;color:rgba(255,255,255,.03);text-transform:uppercase;line-height:1;user-select:none}
+footer p{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:1rem}
+footer a{color:var(--blue);text-decoration:none}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(36px)}
+.rv3{opacity:0;transform:scale(.94)}
+
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr;padding-top:100px}.hero-right{display:none}.hero-num{display:none}
+  .tilt-grid{grid-template-columns:1fr}
+  .hscroll-sticky{padding:0 1.5rem}
+}
+@media(max-width:768px){
+  nav ul{display:none}.sec,.fsec{padding:5rem 1.5rem}.quote-sec{padding:5rem 1.5rem}
+  .p-grid{grid-template-columns:1fr}.p-cell:first-child{min-height:280px}
+  .story-panel{padding:3rem 2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loader">
+  <div class="load-num" id="loadNum">0</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+  <div class="load-txt" id="loadTxt">Iniciando motores...</div>
+</div>
+
+<!-- Particles canvas (global) -->
+<canvas id="ptc" style="position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3"></canvas>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">FC<span>43</span></a>
+  <ul>
+    <li><a href="#historia">Historia</a></li>
+    <li><a href="#temporada">Temporada</a></li>
+    <li><a href="#campeonato">Campeonato</a></li>
+    <li><a href="#galeria">Galería</a></li>
+  </ul>
+  <div class="nav-n">#43 · Alpine · 2026</div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero" id="top">
+  <!-- Aurora animated bg -->
+  <div class="aurora-wrap"><canvas id="auroraHero"></canvas></div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-num">43</div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow" id="hEy"><span class="live-dot"></span>2026 F1 Season · Alpine-Mercedes · Car #43</div>
+    <h1 class="hero-title">
+      <span class="line" id="hL1">Franco</span>
+      <span class="line blue" id="hL2">Colapinto</span>
+    </h1>
+    <div class="hero-sub" id="hSub">
+      <p style="font-size:16px;color:rgba(238,240,247,.6);line-height:1.75;max-width:480px">Primer argentino en Fórmula 1 en 23 años.<br>22 años. Pilar, Buenos Aires. El futuro es ahora.</p>
+    </div>
+    <div class="hero-chips" id="hChips">
+      <div class="hero-chip"> Argentina</div>
+      <div class="hero-chip"> BWT Alpine F1</div>
+      <div class="hero-chip"> P6 Career Best · Canadá</div>
+      <div class="hero-chip"> F4 España Campeón 2019</div>
+      <div class="hero-chip">15 pts · P11 campeonato</div>
+    </div>
+    <div class="hero-ctas" id="hCtas">
+      <a class="mag-btn" href="#temporada"><span>Ver temporada</span><div class="bbg"></div></a>
+      <a class="mag-btn" href="#historia" style="border-color:rgba(255,255,255,.2);color:var(--muted)"><span>Su historia</span><div class="bbg" style="background:rgba(255,255,255,.08)"></div></a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-photo-frame" id="heroCard">
+      <img src="https://media.gettyimages.com/id/2278014331/es/foto/montreal-quebec-franco-colapinto-of-argentina-and-alpine-f1-on-the-grid-prior-to-the-f1-grand.jpg?s=612x612&w=0&k=20&c=qnbYARUF6RvyI3rKlOLUzSFw-_RRXk5cAml4OSQRVdY="
+        alt="Franco Colapinto Alpine 2026"
+        onerror="this.src='https://cdn.motorsport.com/images/mgl/YBjNE6d0/s8/franco-colapinto-alpine-f1-team.jpg'">
+      <div class="hero-glow-border"></div>
+      <div class="hero-badge">Alpine A526 · 2026</div>
+      <div class="hero-badge2"><strong>P6 ⭐</strong>Canadá · Mayo 2026</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint" id="hScroll">
+    <span>Scroll</span><div class="sh-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-s"><div class="stat-v" id="sPts">0</div><div class="stat-l">Puntos de carrera</div></div>
+  <div class="stat-s"><div class="stat-v w" id="sGP">0</div><div class="stat-l">GPs disputados</div></div>
+  <div class="stat-s"><div class="stat-v">P6</div><div class="stat-l">Mejor resultado</div></div>
+  <div class="stat-s"><div class="stat-v w" id="sRem">0</div><div class="stat-l">Carreras restantes</div></div>
+  <div class="stat-s"><div class="stat-v">P11</div><div class="stat-l">Pos. campeonato</div></div>
+</div>
+
+<!-- ══ PINNED STORY — photos as BG ══ -->
+<div class="story-pin" id="historia">
+  <div class="story-sticky" id="storyStickyEl">
+    <div class="story-track" id="storyTrack">
+
+      <!-- PANEL 1 · 2003 — karting/childhood vibe (no photo available, use gradient+SVG pattern) -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://www.ole.com.ar/images/2024/09/10/le40sDZ0l_720x0__1.jpg')"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 80% 40%,rgba(0,80,40,.6),transparent 70%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:30%;animation-duration:6s;animation-delay:0s;width:35%"></div>
+        <div class="sp-streak" style="top:55%;animation-duration:8s;animation-delay:3s;width:25%"></div>
+        <div class="sp-yr-bg">2003</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">El comienzo</div>
+          <div class="sp-title">Pilar,<br>Buenos Aires</div>
+          <div class="sp-text">El 27 de mayo de 2003 nace Franco Alejandro Colapinto. Desde chico, la velocidad es su lenguaje. A los 9 años, ya manejaba karts en los circuitos de la provincia. Argentina no lo sabe todavía, pero está criando a su próxima estrella de la Fórmula 1.</div>
+          <div class="sp-badge"> Pilar, Buenos Aires · 2003</div>
+        </div>
+      </div>
+
+      <!-- PANEL 2 · 2019 — F4 win -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://soymotor.com/sites/default/files/imagenes/noticia/colapinto-f4-espanola-2019-soymotor_0.jpg');background-position:center 20%"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 75% 50%,rgba(60,120,0,.5),transparent 70%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:22%;animation-duration:5s;animation-delay:1s;width:40%"></div>
+        <div class="sp-streak" style="top:65%;animation-duration:7s;animation-delay:4s;width:30%"></div>
+        <div class="sp-yr-bg">2019</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">Primer título</div>
+          <div class="sp-title"> F4 España<br>Campeón</div>
+          <div class="sp-text">Con solo 16 años, Colapinto arrasa en el Campeonato de F4 Española con Drivex. Su debut en los monoplazas ya viene con título. El circuito europeo empieza a pronunciar su apellido. Primero con dificultad. Pronto, de memoria.</div>
+          <div class="sp-badge"> Campeón F4 España 2019</div>
+        </div>
+      </div>
+
+      <!-- PANEL 3 · 2023 — Williams Academy -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://bulletsportsmanagement.com/wp-content/uploads/2023/03/WilliamsF1_88422_HiRes-scaled.jpg');background-position:center 15%"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 70% 50%,rgba(200,140,0,.4),transparent 70%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:40%;animation-duration:7s;animation-delay:2s;width:35%"></div>
+        <div class="sp-yr-bg">2023</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">La academia</div>
+          <div class="sp-title">Williams<br>Academy</div>
+          <div class="sp-text">Williams lo incorpora a su academia. Corre la FP1 en Silverstone en 2023. P4 en la Fórmula 2. La F1 ya está en el horizonte y él puede verla con claridad. Solo es cuestión de tiempo — y de la oportunidad correcta.</div>
+          <div class="sp-badge"> Williams Racing Academy</div>
+        </div>
+      </div>
+
+      <!-- PANEL 4 · 2024 — F1 debut Monza -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://media.puntal.com.ar/p/251080ae193741315ed871da66c2240f/adjuntos/270/imagenes/001/572/0001572239/1200x0/smart/colapintojpg.jpg');background-position:60% top"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 75% 45%,rgba(0,50,180,.5),transparent 70%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:18%;animation-duration:4.5s;animation-delay:.5s;width:45%"></div>
+        <div class="sp-streak" style="top:72%;animation-duration:6.5s;animation-delay:3.5s;width:28%"></div>
+        <div class="sp-yr-bg">2024</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">El debut</div>
+          <div class="sp-title">Monza.<br>Para siempre</div>
+          <div class="sp-text">Agosto 2024. Williams llama a Colapinto de urgencia para reemplazar a Logan Sargeant. En Monza, el chico de Pilar se convierte en el primer piloto argentino en F1 en 23 años. En su segunda carrera, termina octavo. El mundo lo mira. Argentina explota.</div>
+          <div class="sp-badge"> Debut F1 · Monza · Septiembre 2024</div>
+        </div>
+      </div>
+
+      <!-- PANEL 5 · 2025 — Alpine -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://media.c5n.com/p/b94f214aaa9fa70ec95d0a80ad12e46d/adjuntos/326/imagenes/000/312/0000312381/1200x675/smart/franco-colapinto-alpine.jpg');background-position:55% top"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 70% 50%,rgba(0,100,200,.45),transparent 70%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:35%;animation-duration:5.5s;animation-delay:1.5s;width:38%"></div>
+        <div class="sp-yr-bg">2025</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">Alpine</div>
+          <div class="sp-title">El año del<br>aprendizaje</div>
+          <div class="sp-text">Reserva de Alpine, sustituto de Doohan desde Imola. Temporada difícil en un coche difícil. Cero puntos, pero velocidad indiscutible. Flavio Briatore lo observa. Al final del año, la decisión es clara: Franco es el futuro de Alpine.</div>
+          <div class="sp-badge"> BWT Alpine F1 Team 2025</div>
+        </div>
+      </div>
+
+      <!-- PANEL 6 · 2026 — Canada best result -->
+      <div class="story-panel">
+        <div class="sp-photo" style="background-image:url('https://www.ole.com.ar/images/2026/05/24/6PhT67XU3_720x0__1.jpg');background-position:50% 10%"></div>
+        <div class="sp-dim"></div>
+        <div class="sp-tint" style="background:radial-gradient(ellipse at 72% 45%,rgba(0,150,230,.4),transparent 65%)"></div>
+        <div class="sp-noise"></div>
+        <div class="sp-scan"></div>
+        <div class="sp-streak" style="top:25%;animation-duration:4s;animation-delay:0s;width:50%"></div>
+        <div class="sp-streak" style="top:60%;animation-duration:6s;animation-delay:2s;width:35%"></div>
+        <div class="sp-streak" style="top:80%;animation-duration:5s;animation-delay:4s;width:20%"></div>
+        <div class="sp-yr-bg">2026</div>
+        <div class="sp-content">
+          <div class="sp-eyebrow">El presente</div>
+          <div class="sp-title">P6 en<br>Montréal ⭐</div>
+          <div class="sp-text">Temporada completa junto a Gasly. En Canadá 2026, Colapinto protagoniza su mejor carrera en F1. Pierde el control saliendo de boxes, golpea la pared — y aun así cruza sexto. Ocho puntos. El mejor resultado de su vida. El viaje apenas comienza.</div>
+          <div class="sp-badge">⭐ P6 · Gran Premio de Canadá 2026</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="sp-dots" id="spDots"></div>
+  </div>
+</div>
+
+<!-- ══ HORIZONTAL RACE SCROLL ══ -->
+<div class="hscroll-pin" id="temporada" style="position:relative;overflow:hidden">
+  <div class="aurora-wrap"><canvas id="auroraRaces"></canvas></div>
+  <div class="hscroll-sticky" style="position:relative;z-index:1">
+    <div class="hscroll-label rv">Temporada 2026 · 22 rondas</div>
+    <div class="hscroll-title rv">Carrera <em>a carrera</em></div>
+    <div class="hscroll-track-wrap">
+      <div class="hscroll-track" id="hTrack"></div>
+    </div>
+    <div class="drag-hint rv">
+      <svg width="20" height="10" viewBox="0 0 20 10" fill="none"><path d="M0 5H18M14 1L18 5L14 9" stroke="currentColor" stroke-width="1.5"/></svg>
+      Arrastra para navegar · 5 carreras completadas
+    </div>
+  </div>
+</div>
+
+<!-- CHART -->
+<div class="fsec" style="background:var(--s1)">
+  <div class="aurora-wrap"><canvas id="auroraChart"></canvas></div>
+  <div class="inner">
+    <div class="ey rv">Progresión</div>
+    <h2 class="st rv">Puntos <em>2026</em></h2>
+    <div class="chart-tabs" id="chartTabs">
+      <button class="ctab active" data-chart="cumulative">Acumulados</button>
+      <button class="ctab" data-chart="perrace">Por carrera</button>
+    </div>
+    <div class="chart-area rv3"><canvas id="mainChart" role="img" aria-label="Puntos Colapinto 2026">AUS 0, CHN 0, JPN 0, MIA 1, CAN 9.</canvas></div>
+  </div>
+</div>
+
+<!-- STANDINGS -->
+<section class="sec" id="campeonato" style="position:relative;overflow:hidden">
+  <div class="aurora-wrap"><canvas id="auroraStandings"></canvas></div>
+  <div style="position:relative;z-index:1">
+    <div class="ey rv">Campeonato Mundial 2026</div>
+    <h2 class="st rv">Clasificación <em>de pilotos</em></h2>
+    <p class="rv" style="color:var(--muted);font-size:14px;margin-bottom:1rem;margin-top:-2rem">Tras Ronda 5 · Gran Premio de Canadá · 24 mayo 2026</p>
+    <div class="tilt-grid" id="tiltGrid"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<div style="overflow:hidden" id="galeria">
+  <div class="p-grid">
+    <div class="p-cell">
+      <img class="p-img" id="pI1" src="https://images.daznservices.com/di/library/DAZN_News/65/6a/alpine-a526-mundial-f1-2026-pierre-gasly-franco-colapinto_ud8rb0q4nlv21ropfiwhd17db.png?t=-314898309" alt="Alpine 2026">
+      <div class="p-ov"><div class="po-t">Alpine A526 · 2026</div><div class="po-s">Temporada completa junto a Pierre Gasly</div></div>
+    </div>
+    
+    <div class="p-cell">
+      <img class="p-img" id="pI2" src="https://media.gettyimages.com/id/2274336702/es/foto/miami-florida-franco-colapinto-of-argentina-and-alpine-f1-team-walks-in-parc-ferme-during-the.jpg?s=612x612&w=0&k=20&c=oSv0k8kr5o6ob18lyhWSgmPl9-UnHuMxd9v533-_2jQ=" alt="Paddock 2025" onerror="this.src='https://cdn.motorsport.com/images/mgl/YBjNE6d0/s8/franco-colapinto-alpine-f1-team.jpg'">
+      <div class="p-ov"><div class="po-t">En el paddock · 2025</div><div class="po-s">Temporada de aprendizaje con Alpine</div></div>
+    </div>
+    
+    <div class="p-cell">
+      <img class="p-img" id="pI3" src="https://i.pinimg.com/originals/72/cf/69/72cf69c41aa74207d60ae3e46e47f25a.png" alt="Casco" onerror="this.src='https://cdn.motorsport.com/images/mgl/YBjNE6d0/s8/franco-colapinto-alpine-f1-team.jpg'">
+      <div class="p-ov"><div class="po-t">Casco Alpine 2025</div><div class="po-s">El celeste y blanco en la F1</div></div>
+    </div>
+    
+    <div class="p-cell">
+      <img class="p-img" id="pI4" src="https://alpinef1-assets.dropt.app/small_Franco_Colapinto_8121504311.png" alt="Franco Colapinto" onerror="this.src='https://s1.cdn.autoevolution.com/images/news/franco-colapinto-secures-alpine-race-seat-for-2026-233700_1.jpg'">
+      <div class="p-ov"><div class="po-t">Franco Colapinto</div><div class="po-s">22 años · Pilar, Buenos Aires</div></div>
+    </div>
+    
+    <div class="p-cell">
+      <img class="p-img" id="pI5" src="https://media.formula1.com/image/upload/f_auto,c_limit,q_auto,w_1320/content/dam/fom-website/drivers/2024Drivers/colapinto" alt="Franco Colapinto" onerror="this.src='https://s1.cdn.autoevolution.com/images/news/franco-colapinto-secures-alpine-race-seat-for-2026-233700_1.jpg'">
+      <div class="p-ov"><div class="po-t">El Comienzo</div><div class="po-s">La Primera Temporada</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE -->
+<div class="quote-sec" style="overflow:hidden">
+  <div class="aurora-wrap"><canvas id="auroraQuote"></canvas></div>
+  <div class="q-bg"></div>
+  <div class="q-mark">"</div>
+  <div class="q-text" id="qText">"It's my best result in Formula 1, which makes me very happy."</div>
+  <div class="q-cite">— Franco Colapinto · Gran Premio de Canadá · Mayo 2026</div>
+</div>
+
+<!-- UPCOMING MARQUEE -->
+<div class="mqw"><div class="mq-track" id="mqTrack"></div></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-big">COLAPINTO</div>
+  <p>Franco Colapinto · #43 · BWT Alpine F1 Team · <a href="#">Temporada 2026</a></p>
+  <p style="margin-top:6px;opacity:.5">Datos: Gran Premio de Canadá · 24 mayo 2026 · 17 carreras restantes</p>
+  <p style="margin-top:8px;opacity:.2;font-size:10px;letter-spacing:3px">VAMOS FRANCO 🇦🇷</p>
+</footer>
+
+<!-- ══════ SCRIPTS ══════ -->
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ── DATA ──────────────────────────────────────────────────────
+const races=[
+  {r:1,flag:'🇦🇺',name:'Australian GP',circuit:'Melbourne',date:'8 Mar',pos:'14',pts:0,type:'ok'},
+  {r:2,flag:'🇨🇳',name:'Chinese GP',circuit:'Shanghai',date:'15 Mar',pos:'10',pts:1,type:'ok'},
+  {r:3,flag:'🇯🇵',name:'Japanese GP',circuit:'Suzuka',date:'29 Mar',pos:'16',pts:0,type:'ok'},
+  {r:4,flag:'🇺🇸',name:'Miami GP',circuit:'Miami Gardens',date:'3 May',pos:'7',pts:6,type:'pts'},
+  {r:5,flag:'🇨🇦',name:'Canadian GP',circuit:'Montréal',date:'24 May',pos:'6',pts:8,type:'pts',best:true},
+  {r:6,flag:'🇲🇨',name:'Monaco GP',circuit:'Circuit de Monaco',date:'7 Jun',pos:'—',pts:null,type:'up'},
+  {r:7,flag:'🇪🇸',name:'Spanish GP',circuit:'Barcelona',date:'14 Jun',pos:'—',pts:null,type:'up'},
+  {r:8,flag:'🇦🇹',name:'Austrian GP',circuit:'Red Bull Ring',date:'28 Jun',pos:'—',pts:null,type:'up'},
+  {r:9,flag:'🇬🇧',name:'British GP',circuit:'Silverstone',date:'5 Jul',pos:'—',pts:null,type:'up'},
+  {r:10,flag:'🇧🇪',name:'Belgian GP',circuit:'Spa',date:'19 Jul',pos:'—',pts:null,type:'up'},
+  {r:11,flag:'🇭🇺',name:'Hungarian GP',circuit:'Hungaroring',date:'26 Jul',pos:'—',pts:null,type:'up'},
+  {r:12,flag:'🇳🇱',name:'Dutch GP',circuit:'Zandvoort',date:'23 Ago',pos:'—',pts:null,type:'up'},
+  {r:13,flag:'🇮🇹',name:'Italian GP',circuit:'Monza',date:'6 Sep',pos:'—',pts:null,type:'up'},
+  {r:14,flag:'🇪🇸',name:'Madrid GP',circuit:'Madrid',date:'13 Sep',pos:'—',pts:null,type:'up'},
+  {r:15,flag:'🇦🇿',name:'Azerbaijan GP',circuit:'Baku',date:'27 Sep',pos:'—',pts:null,type:'up'},
+  {r:16,flag:'🇸🇬',name:'Singapore GP',circuit:'Marina Bay',date:'11 Oct',pos:'—',pts:null,type:'up'},
+  {r:17,flag:'🇺🇸',name:'US Grand Prix',circuit:'Austin',date:'25 Oct',pos:'—',pts:null,type:'up'},
+  {r:18,flag:'🇲🇽',name:'Mexico City GP',circuit:'CDMX',date:'1 Nov',pos:'—',pts:null,type:'up'},
+  {r:19,flag:'🇧🇷',name:'Brazilian GP',circuit:'Interlagos',date:'8 Nov',pos:'—',pts:null,type:'up'},
+  {r:20,flag:'🇺🇸',name:'Las Vegas GP',circuit:'Las Vegas',date:'21 Nov',pos:'—',pts:null,type:'up'},
+  {r:21,flag:'🇶🇦',name:'Qatar GP',circuit:'Losail',date:'29 Nov',pos:'—',pts:null,type:'up'},
+  {r:22,flag:'🇦🇪',name:'Abu Dhabi GP',circuit:'Yas Marina',date:'6 Dic',pos:'—',pts:null,type:'up'},
+];
+const drivers=[
+  {pos:1,name:'Kimi Antonelli',team:'Mercedes',pts:131,flag:''},
+  {pos:2,name:'George Russell',team:'Mercedes',pts:88,flag:''},
+  {pos:3,name:'Charles Leclerc',team:'Ferrari',pts:75,flag:''},
+  {pos:4,name:'Lewis Hamilton',team:'Ferrari',pts:72,flag:''},
+  {pos:5,name:'Lando Norris',team:'McLaren',pts:58,flag:''},
+  {pos:6,name:'Oscar Piastri',team:'McLaren',pts:48,flag:''},
+  {pos:7,name:'Max Verstappen',team:'Red Bull',pts:43,flag:''},
+  {pos:8,name:'Pierre Gasly',team:'Alpine',pts:20,flag:''},
+  {pos:9,name:'Oliver Bearman',team:'Haas',pts:18,flag:''},
+  {pos:10,name:'Liam Lawson',team:'Racing Bulls',pts:16,flag:''},
+  {pos:11,name:'Franco Colapinto',team:'Alpine',pts:15,flag:'',fc:true},
+  {pos:12,name:'Isack Hadjar',team:'Red Bull',pts:14,flag:''},
+  {pos:13,name:'Carlos Sainz',team:'Williams',pts:6,flag:''},
+  {pos:14,name:'Arvid Lindblad',team:'Racing Bulls',pts:5,flag:''},
+  {pos:15,name:'Gabriel Bortoleto',team:'Audi',pts:2,flag:''},
+];
+
+// ── AURORA ENGINE ────────────────────────────────────────────
+function createAurora(canvasId, colors, speed=1){
+  const cv=document.getElementById(canvasId);
+  if(!cv)return;
+  const ct=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){
+    const parent=cv.parentElement.parentElement;
+    W=cv.width=parent.offsetWidth;
+    H=cv.height=parent.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  const orbs=colors.map((c,i)=>({
+    x:Math.random(),y:Math.random()*0.6+0.1,
+    r:Math.random()*.4+.3,
+    vx:(Math.random()-.5)*.0004*speed,
+    vy:(Math.random()-.5)*.0002*speed,
+    color:c,phase:Math.random()*Math.PI*2,freq:Math.random()*.002+.001
+  }));
+  function draw(){
+    ct.clearRect(0,0,W,H);
+    orbs.forEach(o=>{
+      o.x+=(Math.sin(t*o.freq+o.phase)*.0005+o.vx);
+      o.y+=(Math.cos(t*o.freq*1.3+o.phase)*.0003+o.vy);
+      if(o.x<-o.r)o.x=1+o.r;
+      if(o.x>1+o.r)o.x=-o.r;
+      if(o.y<-o.r)o.y=1+o.r;
+      if(o.y>1+o.r)o.y=-o.r;
+      const gx=o.x*W, gy=o.y*H, gr=o.r*Math.max(W,H);
+      const g=ct.createRadialGradient(gx,gy,0,gx,gy,gr);
+      g.addColorStop(0,o.color.replace(')',',0.25)').replace('rgb','rgba'));
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      ct.beginPath();ct.arc(gx,gy,gr,0,Math.PI*2);
+      ct.fillStyle=g;ct.fill();
+    });
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ── GLOBAL PARTICLE BG ───────────────────────────────────────
+const ptcCv=document.getElementById('ptc');
+const ptcCtx=ptcCv.getContext('2d');
+let pW,pH,ptArr=[];
+function resizePtc(){pW=ptcCv.width=innerWidth;pH=ptcCv.height=innerHeight}
+resizePtc();addEventListener('resize',resizePtc);
+for(let i=0;i<70;i++)ptArr.push({x:Math.random()*3000,y:Math.random()*2000,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.3,a:Math.random()*.7+.1});
+function animPtc(){
+  ptcCtx.clearRect(0,0,pW,pH);
+  ptArr.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>pW)p.vx*=-1;if(p.y<0||p.y>pH)p.vy*=-1;
+    ptcCtx.beginPath();ptcCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ptcCtx.fillStyle=`rgba(0,153,229,${p.a*.5})`;ptcCtx.fill();
+  });
+  for(let i=0;i<ptArr.length;i++)for(let j=i+1;j<ptArr.length;j++){
+    const dx=ptArr[i].x-ptArr[j].x,dy=ptArr[i].y-ptArr[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<100){ptcCtx.beginPath();ptcCtx.moveTo(ptArr[i].x,ptArr[i].y);ptcCtx.lineTo(ptArr[j].x,ptArr[j].y);ptcCtx.strokeStyle=`rgba(0,153,229,${(1-d/100)*.07})`;ptcCtx.lineWidth=.5;ptcCtx.stroke()}
+  }
+  requestAnimationFrame(animPtc);
+}
+animPtc();
+
+// ── CURSOR ───────────────────────────────────────────────────
+const cur=document.getElementById('cur'),crg=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function ar(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;crg.style.left=rx+'px';crg.style.top=ry+'px';requestAnimationFrame(ar)})();
+document.querySelectorAll('a,button,.race-card,.tilt-card,.mq-item,.stat-s,.mag-btn,.hero-chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';crg.style.width='48px';crg.style.height='48px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';crg.style.width='32px';crg.style.height='32px'});
+});
+
+// ── MAGNETIC BUTTONS ─────────────────────────────────────────
+document.querySelectorAll('.mag-btn').forEach(b=>{
+  b.addEventListener('mousemove',e=>{
+    const r=b.getBoundingClientRect();
+    const dx=(e.clientX-r.left-r.width/2)*.3,dy=(e.clientY-r.top-r.height/2)*.3;
+    gsap.to(b,{x:dx,y:dy,duration:.3,ease:'power2.out'});
+  });
+  b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.5,ease:'elastic.out(1,.4)'}));
+});
+
+// ── TICKER ───────────────────────────────────────────────────
+const td=[' Franco Colapinto','#43 Alpine F1',' Pilar, Buenos Aires','P6 Canada 2026 · Career Best',
+  '15 puntos','30 GPs','P11 campeonato','17 carreras restantes',' F4 España 2019',
+  'FIA Overtake Award 2024','Olimpia de Oro 2024','Debut F1 Monza 2024',
+  ' Franco Colapinto','#43 Alpine F1',' Pilar, Buenos Aires','P6 Canada 2026 · Career Best',
+  '15 puntos','30 GPs','P11 campeonato','17 carreras restantes',' F4 España 2019',
+  'FIA Overtake Award 2024','Olimpia de Oro 2024','Debut F1 Monza 2024'];
+const tkEl=document.getElementById('ticker');
+td.forEach(t=>{const d=document.createElement('div');d.className='ticker-item';d.textContent=t;tkEl.appendChild(d)});
+
+// ── RACE CARDS ───────────────────────────────────────────────
+const pcls={pts:'rp-pts',ok:'rp-ok',dnf:'rp-dnf',up:'rp-up'};
+const ht=document.getElementById('hTrack');
+races.forEach(r=>{
+  const div=document.createElement('div');
+  div.className=`race-card ${r.best?'best':''} ${r.type==='up'?'future':''}`;
+  const ph=r.pts!==null?(r.pts>0?`<div class="rc-pts-val">+${r.pts}</div><div class="rc-pts-lbl">puntos</div>`:`<div class="rc-pts-val" style="color:var(--muted)">—</div><div class="rc-pts-lbl">sin puntos</div>`):`<div class="rc-pts-val" style="color:rgba(255,255,255,.15)">TBD</div><div class="rc-pts-lbl">próxima</div>`;
+  div.innerHTML=`${r.best?'<div class="rc-best-tag">Career best ⭐</div>':''}
+    <div class="rc-header"><div><div class="rc-flag">${r.flag}</div><div class="rc-round" style="margin-top:4px">R${r.r} · ${r.date}</div></div><div class="rc-pos ${pcls[r.type]}">${r.pos}</div></div>
+    <div class="rc-body"><div class="rc-name">${r.name}</div><div class="rc-sub">${r.circuit}</div><div class="rc-pts-row">${ph}</div></div>`;
+  ht.appendChild(div);
+});
+let isDrag=false,startX,scrollL;
+ht.addEventListener('mousedown',e=>{isDrag=true;startX=e.pageX-ht.offsetLeft;scrollL=ht.parentElement.scrollLeft;ht.style.cursor='grabbing'});
+ht.addEventListener('mousemove',e=>{if(!isDrag)return;e.preventDefault();const x=e.pageX-ht.offsetLeft;ht.parentElement.scrollLeft=scrollL-(x-startX)*1.4});
+ht.addEventListener('mouseup',()=>{isDrag=false;ht.style.cursor='grab'});
+ht.addEventListener('mouseleave',()=>{isDrag=false;ht.style.cursor='grab'});
+
+// ── CHART ────────────────────────────────────────────────────
+const cd={labels:['AUS','CHN','JPN','MIA','CAN'],data:[0,1,0,6,8]};
+const pd={labels:['AUS','CHN','JPN','MIA','CAN'],data:[0,1,0,6,8]};
+const chart=new Chart(document.getElementById('mainChart'),{
+  type:'line',
+  data:{labels:cd.labels,datasets:[{data:cd.data,borderColor:'#0099e5',backgroundColor:'rgba(0,153,229,.12)',fill:true,tension:.45,pointBackgroundColor:['#6b7390','#6b7390','#6b7390','#0099e5','#00c3ff'],pointRadius:[4,4,4,6,9],pointHoverRadius:12,borderWidth:2.5}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} pts`}}},scales:{y:{min:0,ticks:{color:'#6b7390',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},border:{display:false}},x:{ticks:{color:'#6b7390',font:{size:11}},grid:{display:false},border:{display:false}}}}
+});
+document.getElementById('chartTabs').addEventListener('click',e=>{
+  const tab=e.target.closest('.ctab');if(!tab)return;
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+  const d=tab.dataset.chart==='cumulative'?cd:pd;
+  chart.data.labels=d.labels;chart.data.datasets[0].data=d.data;chart.update();
+});
+
+// ── STANDINGS ────────────────────────────────────────────────
+const tg=document.getElementById('tiltGrid');
+drivers.forEach(d=>{
+  const div=document.createElement('div');
+  div.className=`tilt-card${d.fc?' fc-card':''}`;
+  const pc=d.pos<=3?'gold':d.fc?'blue':'';
+  div.innerHTML=`<div class="tc-head"><span class="tc-pos ${pc}">${d.pos}</span><span style="font-size:22px">${d.flag}</span><div><div class="tc-name" style="${d.fc?'color:var(--blue)':''}">${d.name}${d.fc?' 🇦🇷':''}</div><div class="tc-team">${d.team}</div></div></div><div class="tc-bar-wrap"><div class="tc-bar${d.fc?' blue':''}" data-p="${Math.round(d.pts/87*100)}" style="width:0%"></div></div><div class="tc-pts">${d.pts}<span class="tc-pts-lbl" style="font-size:16px;margin-left:6px">pts</span></div>`;
+  div.addEventListener('mousemove',e=>{const r=div.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;gsap.to(div,{rotationX:cy/r.height*-16,rotationY:cx/r.width*16,transformPerspective:600,duration:.2,ease:'power2.out',boxShadow:d.fc?'0 20px 60px rgba(0,153,229,.25)':'0 20px 60px rgba(0,0,0,.5)'})});
+  div.addEventListener('mouseleave',()=>gsap.to(div,{rotationX:0,rotationY:0,boxShadow:'none',duration:.5,ease:'elastic.out(1,.4)'}));
+  tg.appendChild(div);
+});
+const bo=new IntersectionObserver(e=>{if(e[0].isIntersecting){document.querySelectorAll('.tc-bar').forEach((b,i)=>setTimeout(()=>{b.style.width=b.dataset.p+'%'},i*50));bo.disconnect()}},{threshold:.1});
+bo.observe(tg);
+
+// ── UPCOMING MARQUEE ─────────────────────────────────────────
+const up=races.filter(r=>r.type==='up');
+const mq=document.getElementById('mqTrack');
+[...up,...up].forEach((r,i)=>{
+  const div=document.createElement('div');
+  div.className=`mq-item${i===0||i===up.length?' nx':''}`;
+  div.innerHTML=`<span class="mq-flag">${r.flag}</span><div><div class="mq-name">${r.name}${(i===0||i===up.length)?'<span class="mq-tag" style="margin-left:6px">Próxima</span>':''}</div><div class="mq-dt">${r.circuit} · ${r.date}</div></div>`;
+  mq.appendChild(div);
+});
+
+// ── LOADING SCREEN ───────────────────────────────────────────
+const msgs=['Iniciando motores...','Calentando neumáticos...','Sincronizando datos...','¡Listos para largar!'];
+let lv=0,mi=0;
+const lb=document.getElementById('loadBar'),ln=document.getElementById('loadNum'),lt=document.getElementById('loadTxt');
+const li=setInterval(()=>{
+  lv+=Math.random()*4+1;
+  if(lv>=100){lv=100;clearInterval(li);setTimeout(startSite,300)}
+  lb.style.width=lv+'%';ln.textContent=Math.round(lv);
+  if(lv>25&&mi===0){lt.textContent=msgs[1];mi++}
+  if(lv>60&&mi===1){lt.textContent=msgs[2];mi++}
+  if(lv>85&&mi===2){lt.textContent=msgs[3];mi++}
+},40);
+
+function startSite(){
+  gsap.to('#loader',{opacity:0,duration:.6,onComplete:()=>{document.getElementById('loader').style.display='none';init()}});
+}
+
+function init(){
+  // ── Nav scroll ──
+  window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>60));
+
+  // ── Aurora backgrounds ──
+  createAurora('auroraHero',['rgb(0,153,229)','rgb(255,135,188)','rgb(0,80,180)','rgb(0,200,100)'],0.8);
+  createAurora('auroraRaces',['rgb(0,153,229)','rgb(0,60,200)','rgb(0,100,160)'],0.6);
+  createAurora('auroraChart',['rgb(0,100,200)','rgb(0,153,229)','rgb(0,50,120)'],0.5);
+  createAurora('auroraStandings',['rgb(0,153,229)','rgb(255,135,188)','rgb(0,60,160)'],0.7);
+  createAurora('auroraQuote',['rgb(0,153,229)','rgb(0,195,255)','rgb(100,0,200)'],1.0);
+
+  // ── Hero entrance ──
+  gsap.to('#hEy',{opacity:1,y:0,duration:.7,delay:.1,ease:'power3.out'});
+  gsap.fromTo('#hL1',{y:'110%',opacity:0},{y:'0%',opacity:1,duration:.8,delay:.35,ease:'power4.out'});
+  gsap.fromTo('#hL2',{y:'110%',opacity:0},{y:'0%',opacity:1,duration:.8,delay:.5,ease:'power4.out'});
+  gsap.to('#hSub',{opacity:1,y:0,duration:.7,delay:.75,ease:'power3.out'});
+  gsap.to('#hChips',{opacity:1,y:0,duration:.7,delay:.9,ease:'power3.out'});
+  gsap.to('#hCtas',{opacity:1,y:0,duration:.7,delay:1.05,ease:'power3.out'});
+  gsap.to('#hScroll',{opacity:1,duration:.6,delay:1.5});
+
+  // ── Hero 43 ──
+  gsap.fromTo('.hero-num',{opacity:0,scale:.85},{opacity:1,scale:1,duration:1.4,delay:.6,ease:'elastic.out(1,.4)'});
+
+  // ── Hero card tilt on mouse ──
+  const hc=document.getElementById('heroCard');
+  if(hc){
+    document.addEventListener('mousemove',e=>{
+      const dx=(e.clientX/innerWidth-.5)*14,dy=(e.clientY/innerHeight-.5)*8;
+      gsap.to(hc,{rotationY:dx,rotationX:-dy,transformPerspective:900,duration:.4,ease:'power2.out'});
+    });
+  }
+
+  // ── Stat counters ──
+  function cnt(el,n){let v=0;const iv=setInterval(()=>{v+=Math.ceil(n/40);if(v>=n){v=n;clearInterval(iv)}el.textContent=v},30)}
+  const cobs=new IntersectionObserver(e=>{if(e[0].isIntersecting){cnt(document.getElementById('sPts'),15);cnt(document.getElementById('sGP'),30);cnt(document.getElementById('sRem'),17);cobs.disconnect()}},{threshold:.3});
+  cobs.observe(document.querySelector('.stats-strip'));
+
+  // ── STORY PANELS: GSAP horizontal scroll ──
+  const panels=document.querySelectorAll('.story-panel');
+  const dotsWrap=document.getElementById('spDots');
+  panels.forEach((_,i)=>{const d=document.createElement('div');d.className='sp-dot'+(i===0?' active':'');dotsWrap.appendChild(d)});
+  const dotEls=dotsWrap.querySelectorAll('.sp-dot');
+
+  gsap.to('#storyTrack',{
+    x:()=>-(panels[0].offsetWidth*(panels.length-1)),
+    ease:'none',
+    scrollTrigger:{
+      trigger:'#historia',start:'top top',end:'bottom bottom',scrub:1,
+      pin:'#storyStickyEl',
+      onUpdate:self=>{
+        const idx=Math.round(self.progress*(panels.length-1));
+        dotEls.forEach((d,i)=>d.classList.toggle('active',i===idx));
+      }
+    }
+  });
+
+  // Ken Burns effect on each photo while panel is "active"
+  panels.forEach((panel,i)=>{
+    const photo=panel.querySelector('.sp-photo');
+    if(!photo)return;
+    gsap.fromTo(photo,{scale:1.1},{scale:1.02,ease:'none',
+      scrollTrigger:{
+        trigger:'#historia',start:`${i/panels.length*100}% top`,end:`${(i+1)/panels.length*100}% top`,
+        scrub:2
+      }
+    });
+  });
+
+  // ── HORIZONTAL RACE SCROLL (GSAP pin) ──
+  gsap.to('#hTrack',{
+    x:()=>-(document.getElementById('hTrack').scrollWidth - document.querySelector('.hscroll-track-wrap').offsetWidth + 80),
+    ease:'none',
+    scrollTrigger:{trigger:'#temporada',start:'top top',end:'+=160%',scrub:1.2,pin:'.hscroll-sticky'}
+  });
+
+// ── 1. Animación de entrada triggerizada por Scroll ──
+gsap.from(".p-cell", {
+  duration: 1.2,
+  y: 60,
+  opacity: 0,
+  scale: 0.95,
+  ease: "power3.out",
+  stagger: 0.15,
+  // 💡 Aquí está la magia: vinculamos la entrada al scroll de la galería
+  scrollTrigger: {
+    trigger: "#galeria",    // Se activa cuando el contenedor principal entra en vista
+    start: "top 85%",       // Empieza cuando la parte superior de la galería está al 85% del alto de la pantalla
+    toggleActions: "play none none none" // Se reproduce una sola vez al entrar
+  }
+});
+
+// ── 2. Parallax gallery (Efecto de movimiento continuo) ──
+[['#pI1', '-12%'], ['#pI2', '12%'], ['#pI3', '-10%'], ['#pI4', '10%'], ['#pI5', '-8%']].forEach(([s, y]) => {
+  gsap.to(s, {
+    y: y,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: s,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: true
+    }
+  });
+});
+
+  // ── Quote word reveal ──
+  const qEl=document.getElementById('qText');
+  const words=qEl.textContent.trim().split(' ');
+  qEl.innerHTML=words.map(w=>`<span style="display:inline-block;opacity:0;transform:translateY(18px)">${w}&nbsp;</span>`).join('');
+  gsap.to('#qText span',{opacity:1,y:0,duration:.55,stagger:.04,ease:'power3.out',
+    scrollTrigger:{trigger:'#qText',start:'top 80%'}});
+
+  // ── General reveals ──
+  gsap.utils.toArray('.rv').forEach(el=>{
+    gsap.fromTo(el,{opacity:0,y:36},{opacity:1,y:0,duration:.8,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none none'}});
+  });
+  gsap.utils.toArray('.rv3').forEach(el=>{
+    gsap.fromTo(el,{opacity:0,scale:.94},{opacity:1,scale:1,duration:.8,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 88%'}});
+  });
+}
+</script>
+</body>
+</html>
